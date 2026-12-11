@@ -12,9 +12,12 @@ function love.load()
   for i = 0, 3 do
     playerSpr.quads[i + 1] = love.graphics.newQuad(i * 20, 0, 20, 20, playerSpr.image)
   end
-  -- sprites/ground.png: 20×20
-  ground = love.graphics.newImage("sprites/ground.png")
-  ground:setFilter("nearest", "nearest") -- keeps the pixels sharp when the image is scaled
+  groundImg = love.graphics.newImage("sprites/grounds.png")
+  groundImg:setFilter("nearest", "nearest")
+  groundQuads = {}
+  for i = 0, 3 do
+    groundQuads[i + 1] = love.graphics.newQuad(i * 20, 0, 20, 20, groundImg)
+  end
 
   -- sprites/sword.png: 6 frames of 30×20, 15 fps
   sword = { image = love.graphics.newImage("sprites/sword.png"), quads = {}, fps = 15, time = 0 }
@@ -23,20 +26,106 @@ function love.load()
     sword.quads[i + 1] = love.graphics.newQuad(i * 30, 0, 30, 20, sword.image)
   end
 
-  -- generate map
   mapMt = {}
-  for i=1,50 do
-    mapMt[i] = {}
-    for j=1,60 do
-      mapMt[i][j] = 0 -- lets say ground = 0
-    end
+  mapMt[1] = {}
+  mapMt[2] = {}
+  mapMt[3] = {}
+  mapMt[4] = {}
+  mapMt[5] = {}
+  mapMt[6] = {}
+  mapMt[7] = {}
+  mapMt[8] = {}
+  mapMt[9] = {}
+  mapMt[10] = {}
+  mapMt[11] = {}
+  mapMt[12] = {}
+  mapMt[13] = {}
+  mapMt[14] = {}
+  mapMt[15] = {}
+  mapMt[16] = {}
+  mapMt[17] = {}
+  mapMt[18] = {}
+  mapMt[19] = {}
+  mapMt[20] = {}
+  mapMt[21] = {}
+  mapMt[22] = {}
+  mapMt[23] = {}
+  mapMt[24] = {}
+  mapMt[25] = {}
+  mapMt[26] = {}
+  mapMt[27] = {}
+  mapMt[28] = {}
+  mapMt[29] = {}
+  mapMt[30] = {}
+  mapMt[31] = {}
+  mapMt[32] = {}
+  mapMt[33] = {}
+  mapMt[34] = {}
+  mapMt[35] = {}
+  mapMt[36] = {}
+  mapMt[37] = {}
+  mapMt[38] = {}
+  mapMt[39] = {}
+  mapMt[40] = {}
+  mapMt[41] = {}
+  mapMt[42] = {}
+  mapMt[43] = {}
+  mapMt[44] = {}
+  mapMt[45] = {}
+  mapMt[46] = {}
+  mapMt[47] = {}
+  mapMt[48] = {}
+  mapMt[49] = {}
+  mapMt[50] = {}
+
+  for j = 1, 60 do
+      mapMt[1][j] = 1
   end
 
-  textures = {[0] = ground}
+  for i = 2, 50 do
+      mapMt[i][1] = 1
+  end
+
+  for i = 2, 49 do
+      for j = 2, 59 do
+          mapMt[i][j] = 0
+      end
+  end
+
+  for i = 2, 50 do
+      mapMt[i][60] = 1
+  end
+
+  for j = 2, 59 do
+      mapMt[50][j] = 1
+  end
+
+  groundTxt = {[1] = ground1, [2] = ground2, [3] = ground3, [4] = ground4}
+
+  -- generate seed for variated textures like ground. doing this in draw will just make it flash
+  rngMapMt = {}
+  for i=1,50 do
+    rngMapMt[i] = {}
+    for j=1,60 do
+      local rngGroundTxtIndx = math.random(4)
+      rngMapMt[i][j] = rngGroundTxtIndx
+    end
+  end
+end
+
+local function approach(value, target, step)
+  if value < target then return math.min(value + step, target) end
+  return math.max(value - step, target)
 end
 
 function love.update(dt)
   -- Runs every frame. dt is the time since the last frame, in seconds.
+  if moving ~= "no" then
+    local tx, ty = gameX * 20, gameY * 20
+    realX = approach(realX, tx, 60 * dt)
+    realY = approach(realY, ty, 60 * dt)
+    if realX == tx and realY == ty then moving = "no" end
+  end
   local speed = 100
   if moving == "no" then
     if love.keyboard.isDown("left") then
@@ -74,34 +163,23 @@ function love.update(dt)
   else
     swordVisible = false
     sword.time = 0
-    if hasBeenMovingFor == 20 then
-      hasBeenMovingFor = 0
-      moving = "no"
-    end
-    if moving == "up" then
-      realY = realY - 1
-      hasBeenMovingFor = hasBeenMovingFor + 1
-    end
-    if moving == "down" then
-      realY = realY + 1
-      hasBeenMovingFor = hasBeenMovingFor + 1
-    end
-    if moving == "left" then
-      realX = realX - 1
-      hasBeenMovingFor = hasBeenMovingFor + 1
-    end
-    if moving == "right" then
-      realX = realX + 1
-      hasBeenMovingFor = hasBeenMovingFor + 1
-    end
   end
 end
 
 function love.draw()
   --map
-  for row=1,50 do
-    for cell=1,60 do
-      love.graphics.draw(textures[mapMt[row][cell]], (cell - 1) * 20 - realX, (row - 1) * 20 - realY, 0, 1, 1)
+  local w, h = love.graphics.getDimensions()
+  local firstCol = math.max(1, math.floor(realX / 20) + 1)
+  local lastCol  = math.min(60, math.floor((realX + w) / 20) + 1)
+  local firstRow = math.max(1, math.floor(realY / 20) + 1)
+  local lastRow  = math.min(50, math.floor((realY + h) / 20) + 1)
+
+  for row = firstRow, lastRow do
+    for col = firstCol, lastCol do
+      if mapMt[row][col] == 0 then
+        love.graphics.draw(groundImg, groundQuads[rngMapMt[row][col]],
+          (col - 1) * 20 - realX, (row - 1) * 20 - realY)
+      end
     end
   end
   -- Runs every frame after update. Draw everything here.

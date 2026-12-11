@@ -1,5 +1,7 @@
 # The Adventures of John
 
+[![The Adventures of John](https://cupid.hackclub.com/api/games/y9mwj3fz6d/thumbnail.png?v=e6c80f57a30e)](https://cupid.hackclub.com/play/y9mwj3fz6d)
+
 A fantasy fighting game where you play as the knight John. Arrow keys to move, a to swing
 
 **[Play it on Cupid](https://cupid.hackclub.com/play/y9mwj3fz6d)**
